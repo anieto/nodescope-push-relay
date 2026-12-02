@@ -19,6 +19,17 @@ func relayMetadata(job Job) map[string]string {
 	}
 }
 
+func relaySound(kind string) (apnsSound, androidChannel string) {
+	switch kind {
+	case "node.not_heard":
+		return "relay-pulse-not-heard.caf", "watched_node_not_heard"
+	case "node.heard_again":
+		return "relay-pulse-heard-again.caf", "watched_node_heard_again"
+	default:
+		return "", ""
+	}
+}
+
 const defaultNotificationTitle = "NodeScope"
 
 // relayAlert writes the visible alert text. The title is the app's name,

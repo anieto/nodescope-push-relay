@@ -82,6 +82,7 @@ func TestFCMSenderUsesScopedOAuthAndCachesToken(t *testing.T) {
 			got := body.Message
 			if got.Token != "test-registration-token" || got.Android.TTL != "90s" ||
 				got.Notification.Title == "" || got.Notification.Body == "" ||
+				got.Android.Notification == nil || got.Android.Notification.ChannelID != "watched_node_heard_again" ||
 				got.Data["version"] != "1" || got.Data["analyzer_id"] != "analyzer" ||
 				got.Data["subscription_id"] != "sub" || got.Data["event_id"] != "event" ||
 				got.Data["kind"] != "node.heard_again" || got.Data["node_pubkey"] != strings.Repeat("a", 64) {

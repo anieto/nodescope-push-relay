@@ -94,6 +94,7 @@ func TestAPNsSandboxRequestAndJWT(t *testing.T) {
 		tokens = append(tokens, strings.TrimPrefix(req.Header.Get("Authorization"), "bearer "))
 		var payload struct {
 			APS struct {
+				Sound string
 				Alert struct {
 					Title string
 					Body  string
@@ -109,7 +110,7 @@ func TestAPNsSandboxRequestAndJWT(t *testing.T) {
 		if err := json.NewDecoder(req.Body).Decode(&payload); err != nil {
 			t.Fatal(err)
 		}
-		if payload.APS.Alert.Title == "" || payload.APS.Alert.Body == "" || payload.Version != "1" ||
+		if payload.APS.Alert.Title == "" || payload.APS.Alert.Body == "" || payload.APS.Sound != "relay-pulse-heard-again.caf" || payload.Version != "1" ||
 			payload.AnalyzerID != job.AnalyzerID || payload.SubscriptionID != job.Request.SubscriptionID ||
 			payload.EventID != job.Request.EventID || payload.Kind != job.Request.Kind ||
 			payload.NodePubkey != job.Request.NodePubkey || strings.Contains(payload.APS.Alert.Body, payload.NodePubkey) {

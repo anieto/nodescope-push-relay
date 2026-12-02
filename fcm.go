@@ -205,8 +205,13 @@ type fcmNotification struct {
 }
 
 type fcmAndroidConfig struct {
-	TTL      string `json:"ttl"`
-	Priority string `json:"priority"`
+	TTL          string                  `json:"ttl"`
+	Priority     string                  `json:"priority"`
+	Notification *fcmAndroidNotification `json:"notification,omitempty"`
+}
+
+type fcmAndroidNotification struct {
+	ChannelID string `json:"channel_id"`
 }
 
 func (c *fcmClient) send(ctx context.Context, job Job) SendResult {
@@ -228,6 +233,9 @@ func (c *fcmClient) send(ctx context.Context, job Job) SendResult {
 			Token: job.Token, Notification: fcmNotification{Title: title, Body: body}, Data: relayMetadata(job),
 			Android: fcmAndroidConfig{TTL: strconv.FormatInt(int64(seconds), 10) + "s", Priority: "high"},
 		}}
+		if _, channel := relaySound(job.Request.Kind); channel != "" {
+			request.Message.Android.Notification = &fcmAndroidNotification{ChannelID: channel}
+		}
 		payload, err := json.Marshal(request)
 		if err != nil {
 			return SendResult{Status: sendRejected}

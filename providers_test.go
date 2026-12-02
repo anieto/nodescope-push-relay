@@ -38,3 +38,17 @@ func TestNotificationTitleIsConfigurable(t *testing.T) {
 		}
 	}
 }
+
+func TestRelaySoundUsesDistinctTonesForHeardTransitions(t *testing.T) {
+	for _, tc := range []struct{ kind, sound, channel string }{
+		{"node.not_heard", "relay-pulse-not-heard.caf", "watched_node_not_heard"},
+		{"node.heard_again", "relay-pulse-heard-again.caf", "watched_node_heard_again"},
+		{"node.battery_low", "", ""},
+		{"node.battery_recovered", "", ""},
+	} {
+		sound, channel := relaySound(tc.kind)
+		if sound != tc.sound || channel != tc.channel {
+			t.Errorf("%s: got (%q, %q), want (%q, %q)", tc.kind, sound, channel, tc.sound, tc.channel)
+		}
+	}
+}

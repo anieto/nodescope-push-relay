@@ -157,9 +157,11 @@ func (s *apnsSender) send(ctx context.Context, job Job) SendResult {
 	for name, value := range relayMetadata(job) {
 		payload[name] = value
 	}
+	sound, _ := relaySound(job.Request.Kind)
 	payload["aps"] = struct {
 		Alert apnsAlert `json:"alert"`
-	}{Alert: apnsAlert{Title: title, Body: body}}
+		Sound string    `json:"sound,omitempty"`
+	}{Alert: apnsAlert{Title: title, Body: body}, Sound: sound}
 	encoded, err := json.Marshal(payload)
 	if err != nil || len(encoded) > apnsMaxBody {
 		return SendResult{Status: sendRejected}
